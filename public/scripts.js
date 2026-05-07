@@ -37,7 +37,7 @@ function displayImages(images) {
             <img src="${image.s3_url}" alt="${image.original_name}">
             <div class="image-details">
                 <p>Дата загрузки:<br> ${image.uploaded_at}</p>
-                <button class="delete-btn" onclick="deleteImage(${image.id})">Удалить</button>
+                <button id="delete-btn-${image.id}" class="delete-btn" onclick="deleteImage(${image.id})">Удалить</button>
             </div>
         `;
         gallery.appendChild(item);
@@ -46,6 +46,11 @@ function displayImages(images) {
 
 async function deleteImage(id) {
     if (!confirm('Удалить изображение?')) return;
+
+    const deleteBtn = document.getElementById(`delete-btn-${id}`);
+    const originalText = deleteBtn.textContent;
+    deleteBtn.textContent = 'Удаление...';
+    deleteBtn.disabled = true;
 
     try {
         const response = await fetch('/api/images.php/' + id, { method: 'DELETE' });
@@ -56,6 +61,9 @@ async function deleteImage(id) {
         }
     } catch (error) {
         console.error('Error deleting image:', error);
+    } finally {
+        deleteBtn.textContent = originalText;
+        deleteBtn.disabled = false;
     }
 }
 
